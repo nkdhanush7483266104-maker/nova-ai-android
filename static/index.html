@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>Nova Personal AI Assistant</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">✦</div>
+          <div>
+            <div id="brand-title" class="brand-title">Nova AI</div>
+            <div class="brand-subtitle">Your Personal Assistant</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" title="Close sidebar">✕</button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" class="primary-btn full-width">+ New Chat</button>
+      </div>
+
+      <!-- Mode / Persona Selector -->
+      <div class="section-label">Assistant Mode</div>
+      <div id="persona-pills" class="persona-pills"></div>
+
+      <!-- Sidebar Tabs -->
+      <div class="sidebar-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="chats" role="tab" aria-selected="true">Chats</button>
+        <button class="tab-btn" data-tab="workspace" role="tab" aria-selected="false">Tasks &amp; Notes</button>
+      </div>
+
+      <!-- Tab: Conversations -->
+      <div id="tab-chats" class="tab-panel active">
+        <div id="conversation-list" class="conversation-list"></div>
+      </div>
+
+      <!-- Tab: Tasks & Notes -->
+      <div id="tab-workspace" class="tab-panel">
+        <div class="workspace-section">
+          <div class="workspace-header">
+            <span>Personal Tasks</span>
+            <button id="quick-add-task-btn" class="mini-btn" title="Add task">+ Add</button>
+          </div>
+          <div id="task-list" class="mini-list"></div>
+        </div>
+        <div class="workspace-section">
+          <div class="workspace-header">
+            <span>Study &amp; Work Notes</span>
+            <button id="quick-add-note-btn" class="mini-btn" title="Add note">+ Add</button>
+          </div>
+          <div id="note-list" class="mini-list"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button id="open-settings-btn" class="footer-btn">
+          <span class="dot-indicator" id="provider-dot"></span>
+          <span id="provider-badge-text">Built-in Mode</span>
+          <span class="gear-icon">⚙</span>
+        </button>
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Light/Dark theme">◐</button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" title="Open sidebar">☰</button>
+          <h1 id="chat-title" class="chat-title">New Chat</h1>
+          <span id="active-persona-badge" class="pill-badge">Personal Assistant</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="handsfree-btn" class="pill-action-btn hidden" title="Toggle Hands-Free Off-Camera Voice Mode">🎧 Hands-Free</button>
+          <button type="button" id="install-app-btn" class="pill-action-btn hidden" title="Install as Desktop/Mobile App">⬇ Install App</button>
+          <span id="active-model-badge" class="model-badge">personal-assistant-local</span>
+        </div>
+      </header>
+
+      <!-- Messages Container -->
+      <div id="messages-container" class="messages-container">
+        <div id="welcome-screen" class="welcome-screen">
+          <div class="welcome-orb">✦</div>
+          <h2 id="welcome-heading">How can I help you today?</h2>
+          <p class="welcome-sub">
+            Ask study questions, write code, search the web, manage your tasks, or connect Gemini, OpenAI, Claude, and Ollama in Settings.
+          </p>
+          <div class="starter-grid">
+            <button class="starter-card" data-prompt="Explain Newton's three laws of motion with simple real-world examples.">
+              <span class="starter-tag">Study</span>
+              <strong>Explain a Concept</strong>
+              <span>Newton's laws with real-world examples</span>
+            </button>
+            <button class="starter-card" data-prompt="Search the web for latest Python 3.13 features">
+              <span class="starter-tag">Web Search</span>
+              <strong>Search the Web</strong>
+              <span>Look up current facts &amp; documentation</span>
+            </button>
+            <button class="starter-card" data-prompt="Open Instagram">
+              <span class="starter-tag">App Launcher</span>
+              <strong>Open Apps &amp; Sites</strong>
+              <span>Say &ldquo;open Instagram&rdquo;, YouTube, Gmail, or any URL</span>
+            </button>
+            <button class="starter-card" data-prompt="Remind me in 10 minutes to take a study break">
+              <span class="starter-tag">Background Timer</span>
+              <strong>Set a Reminder</strong>
+              <span>Get a spoken &amp; desktop alert when time is up</span>
+            </button>
+          </div>
+        </div>
+        <div id="message-list" class="message-list"></div>
+      </div>
+
+      <!-- Composer -->
+      <footer class="composer-wrap">
+        <div id="attachment-bar" class="attachment-bar hidden"></div>
+        <form id="chat-form" class="composer-box">
+          <input type="file" id="file-input" class="hidden" multiple accept=".txt,.md,.py,.js,.ts,.json,.csv,.html,.css,.xml,.yaml,.yml,.log" />
+          <button type="button" id="attach-btn" class="icon-btn" title="Attach text or code file">📎</button>
+          <textarea
+            id="prompt-input"
+            rows="1"
+            placeholder="Ask anything — study help, work tasks, coding, web search..."
+            autocomplete="off"
+          ></textarea>
+          <button type="button" id="voice-btn" class="icon-btn hidden" title="Voice input">🎙</button>
+          <button type="submit" id="send-btn" class="send-btn" title="Send message">Send ↑</button>
+        </form>
+        <div class="composer-hint">
+          Press <kbd>Enter</kbd> to send, <kbd>Shift + Enter</kbd> for new line. Tools &amp; Web Search run automatically when enabled.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-title">Assistant &amp; All-AI Settings</h2>
+        <button id="close-settings-btn" class="icon-btn">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <div class="form-row two-col">
+          <label>
+            <span>Assistant Name</span>
+            <input type="text" id="set-assistant-name" placeholder="Nova" />
+          </label>
+          <label>
+            <span>Your Name (Personalization)</span>
+            <input type="text" id="set-user-name" placeholder="Optional — how AI addresses you" />
+          </label>
+        </div>
+
+        <div class="form-row two-col">
+          <label>
+            <span>AI Provider</span>
+            <select id="set-provider">
+              <option value="builtin">Built-in Assistant (No API Key)</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI / Compatible (Groq, OpenRouter, DeepSeek)</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="ollama">Ollama (Local Models)</option>
+            </select>
+          </label>
+          <label>
+            <span>Model Name</span>
+            <input type="text" id="set-model" list="model-suggestions" placeholder="e.g. gemini-2.5-flash" />
+            <datalist id="model-suggestions"></datalist>
+          </label>
+        </div>
+
+        <div id="provider-fields" class="provider-fields">
+          <label class="provider-field" data-for="gemini">
+            <span>Gemini API Key</span>
+            <input type="password" id="set-gemini-key" placeholder="AIza..." autocomplete="off" />
+          </label>
+          <div class="provider-field two-col" data-for="openai">
+            <label>
+              <span>API Key</span>
+              <input type="password" id="set-openai-key" placeholder="sk-..." autocomplete="off" />
+            </label>
+            <label>
+              <span>Base URL (OpenAI / Groq / OpenRouter / DeepSeek)</span>
+              <input type="text" id="set-openai-base" placeholder="https://api.openai.com/v1" />
+            </label>
+          </div>
+          <label class="provider-field" data-for="anthropic">
+            <span>Anthropic API Key</span>
+            <input type="password" id="set-anthropic-key" placeholder="sk-ant-..." autocomplete="off" />
+          </label>
+          <label class="provider-field" data-for="ollama">
+            <span>Ollama Server URL</span>
+            <input type="text" id="set-ollama-url" placeholder="http://localhost:11434" />
+          </label>
+        </div>
+
+        <label>
+          <span>Custom Instructions (System Prompt)</span>
+          <textarea id="set-custom-prompt" rows="3" placeholder="e.g. Always explain things simply, quiz me after study explanations, and keep answers focused on my goals."></textarea>
+        </label>
+
+        <div class="form-row two-col">
+          <label>
+            <span>Creativity / Temperature (<span id="temp-val">0.7</span>)</span>
+            <input type="range" id="set-temperature" min="0" max="1.5" step="0.1" value="0.7" />
+          </label>
+          <div class="toggles-group">
+            <label class="toggle-item">
+              <input type="checkbox" id="set-enable-tools" checked />
+              <span>Enable Tools (Tasks, Notes, Math)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="set-enable-web" checked />
+              <span>Enable Web Search</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="set-enable-actions" checked />
+              <span>Enable App &amp; Website Launching</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <span id="settings-status" class="status-text"></span>
+          <div class="modal-actions">
+            <button type="button" id="cancel-settings-btn" class="secondary-btn">Cancel</button>
+            <button type="submit" class="primary-btn">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

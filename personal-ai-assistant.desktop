@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nova AI Assistant
+Comment=Personal All-AI Assistant App
+Exec=python3 /home/gb/.gemini/antigravity/scratch/personal-ai-assistant/launch_app.py
+Icon=/home/gb/.gemini/antigravity/scratch/personal-ai-assistant/static/icon.svg
+Terminal=false
+Categories=Utility;Office;Education;
+StartupNotify=true

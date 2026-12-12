@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nova AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">✦</div>
+          <div>
+            <div id="brand-title" class="brand-title">Nova AI</div>
+            <div class="brand-subtitle">Android Personal Assistant</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" title="Close sidebar">✕</button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" class="primary-btn full-width">+ New Chat</button>
+      </div>
+
+      <div class="section-label">Assistant Mode</div>
+      <div id="persona-pills" class="persona-pills"></div>
+
+      <div class="sidebar-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="chats" role="tab" aria-selected="true">Chats</button>
+        <button class="tab-btn" data-tab="workspace" role="tab" aria-selected="false">Tasks &amp; Notes</button>
+      </div>
+
+      <div id="tab-chats" class="tab-panel active">
+        <div id="conversation-list" class="conversation-list"></div>
+      </div>
+
+      <div id="tab-workspace" class="tab-panel">
+        <div class="workspace-section">
+          <div class="workspace-header">
+            <span>Personal Tasks</span>
+            <button id="quick-add-task-btn" class="mini-btn">+ Add</button>
+          </div>
+          <div id="task-list" class="mini-list"></div>
+        </div>
+        <div class="workspace-section">
+          <div class="workspace-header">
+            <span>Study &amp; Work Notes</span>
+            <button id="quick-add-note-btn" class="mini-btn">+ Add</button>
+          </div>
+          <div id="note-list" class="mini-list"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="open-settings-btn" class="footer-btn">
+          <span class="dot-indicator" id="provider-dot"></span>
+          <span id="provider-badge-text">Built-in Mode</span>
+          <span class="gear-icon">⚙</span>
+        </button>
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle theme">◐</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" title="Open menu">☰</button>
+          <h1 id="chat-title" class="chat-title">New Chat</h1>
+          <span id="active-persona-badge" class="pill-badge">Personal Assistant</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="handsfree-btn" class="pill-action-btn">🎧 Hands-Free</button>
+          <span id="active-model-badge" class="model-badge">local</span>
+        </div>
+      </header>
+
+      <div id="messages-container" class="messages-container">
+        <div id="welcome-screen" class="welcome-screen">
+          <div class="welcome-orb">✦</div>
+          <h2 id="welcome-heading">How can I help you today?</h2>
+          <p class="welcome-sub">
+            Talk or type to ask study questions, launch apps like Instagram or YouTube, search the web, set reminders, or connect Gemini / OpenAI / Claude / Ollama in Settings.
+          </p>
+          <div class="starter-grid">
+            <button class="starter-card" data-prompt="Open Instagram">
+              <span class="starter-tag">Phone App</span>
+              <strong>Open Instagram</strong>
+              <span>Launches Instagram or any app/site</span>
+            </button>
+            <button class="starter-card" data-prompt="Remind me in 10 minutes to stretch">
+              <span class="starter-tag">Reminder</span>
+              <strong>Set a Reminder</strong>
+              <span>Spoken &amp; visual alert when due</span>
+            </button>
+            <button class="starter-card" data-prompt="Search the web for photosynthesis">
+              <span class="starter-tag">Web Search</span>
+              <strong>Study &amp; Web Search</strong>
+              <span>Look up facts and study concepts</span>
+            </button>
+            <button class="starter-card" data-prompt="Calculate (25 * 14) + sqrt(144)">
+              <span class="starter-tag">Math Tool</span>
+              <strong>Solve Math</strong>
+              <span>Instant calculator for study &amp; work</span>
+            </button>
+          </div>
+        </div>
+        <div id="message-list" class="message-list"></div>
+      </div>
+
+      <footer class="composer-wrap">
+        <div id="attachment-bar" class="attachment-bar hidden"></div>
+        <form id="chat-form" class="composer-box">
+          <input type="file" id="file-input" class="hidden" multiple accept=".txt,.md,.py,.js,.ts,.json,.csv,.html,.css" />
+          <button type="button" id="attach-btn" class="icon-btn" title="Attach file">📎</button>
+          <textarea
+            id="prompt-input"
+            rows="1"
+            placeholder="Ask anything or say 'open instagram'..."
+            autocomplete="off"
+          ></textarea>
+          <button type="button" id="voice-btn" class="icon-btn" title="Voice input">🎙</button>
+          <button type="submit" id="send-btn" class="send-btn">Send ↑</button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Assistant &amp; All-AI Settings</h2>
+        <button id="close-settings-btn" class="icon-btn">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <div class="form-row two-col">
+          <label>
+            <span>Assistant Name</span>
+            <input type="text" id="set-assistant-name" placeholder="Nova" />
+          </label>
+          <label>
+            <span>Your Name</span>
+            <input type="text" id="set-user-name" placeholder="Optional" />
+          </label>
+        </div>
+
+        <div class="form-row two-col">
+          <label>
+            <span>AI Provider</span>
+            <select id="set-provider">
+              <option value="builtin">Built-in Assistant (No API Key)</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI / Compatible (Groq, OpenRouter, DeepSeek)</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="ollama">Ollama (Local Server)</option>
+            </select>
+          </label>
+          <label>
+            <span>Model Name</span>
+            <input type="text" id="set-model" placeholder="gemini-2.5-flash" />
+          </label>
+        </div>
+
+        <div class="provider-fields">
+          <label class="provider-field" data-for="gemini">
+            <span>Gemini API Key</span>
+            <input type="password" id="set-gemini-key" placeholder="AIza..." />
+          </label>
+          <div class="provider-field two-col" data-for="openai">
+            <label>
+              <span>API Key</span>
+              <input type="password" id="set-openai-key" placeholder="sk-..." />
+            </label>
+            <label>
+              <span>Base URL</span>
+              <input type="text" id="set-openai-base" placeholder="https://api.openai.com/v1" />
+            </label>
+          </div>
+          <label class="provider-field" data-for="anthropic">
+            <span>Anthropic API Key</span>
+            <input type="password" id="set-anthropic-key" placeholder="sk-ant-..." />
+          </label>
+          <label class="provider-field" data-for="ollama">
+            <span>Ollama URL</span>
+            <input type="text" id="set-ollama-url" placeholder="http://192.168.1.10:11434" />
+          </label>
+        </div>
+
+        <label>
+          <span>Custom Instructions</span>
+          <textarea id="set-custom-prompt" rows="3" placeholder="How should Nova talk and help you?"></textarea>
+        </label>
+
+        <div class="toggles-group">
+          <label class="toggle-item">
+            <input type="checkbox" id="set-enable-tools" checked />
+            <span>Enable Tools (Tasks, Notes, Math, Reminders)</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="set-enable-web" checked />
+            <span>Enable Web Search</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="set-enable-actions" checked />
+            <span>Enable App &amp; Website Launching</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <span id="settings-status" class="status-text"></span>
+          <div class="modal-actions">
+            <button type="button" id="cancel-settings-btn" class="secondary-btn">Cancel</button>
+            <button type="submit" class="primary-btn">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>
