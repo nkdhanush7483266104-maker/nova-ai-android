@@ -582,6 +582,24 @@ def _is_public_url(url: str) -> tuple[bool, str]:
         pass
     return True, ""
 
+def _tool_free_search(args: dict[str, Any]) -> dict[str, Any]:
+    query = str(args.get("query", "")).strip()
+    if not query:
+        return {"ok": False, "error": "Query is required."}
+    
+    encoded_query = urllib.parse.quote(query)
+    url = f"https://wikipedia.org{encoded_query}&limit=5&format=json"
+    
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "NovaAI/1.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            titles = data[1]
+            links = data[3]
+            results = [{"title": t, "url": l} for t, l in zip(titles, links)]
+            return {"ok": True, "query": query, "results": results}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
 
 def _tool_fetch_webpage(args: dict[str, Any]) -> dict[str, Any]:
     url = str(args.get("url", "")).strip()
